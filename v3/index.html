@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="fr" dir="ltr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0e4f63">
+  <meta name="description" content="Maquette d'une plateforme internationale de location de logements entre particuliers.">
+  <meta name="robots" content="noindex, nofollow, noarchive">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Dar Saphir · Maquette de la plateforme">
+  <meta property="og:description" content="Découvrez la maquette : créez un compte, publiez un logement avec vos photos et testez la réservation. Français, anglais, arabe et chinois.">
+  <title>Dar Saphir</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icons/icon.svg">
+  <link rel="stylesheet" href="css/leaflet.css">
+  <link rel="stylesheet" href="css/tokens.css">
+  <link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+  <header class="topbar" id="topbar"></header>
+  <main id="app" tabindex="-1"></main>
+  <nav class="bottomnav" id="bottomnav" aria-label="Navigation"></nav>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+  <script src="js/config.js"></script>
+  <script src="js/i18n.js"></script>
+  <script src="js/lang/fr.js"></script>
+  <script src="js/lang/en.js"></script>
+  <script src="js/lang/ar.js"></script>
+  <script src="js/lang/zh.js"></script>
+  <script src="js/data.js"></script>
+  <script src="js/images.js"></script>
+  <script src="js/store.js"></script>
+  <script src="js/core.js"></script>
+  <script src="js/views-guest.js"></script>
+  <script src="js/views-account.js"></script>
+  <script src="js/views-host.js"></script>
+  <script src="js/views-admin.js"></script>
+  <script src="js/assistant.js"></script>
+  <script>App.start();</script>
+</body>
+</html>

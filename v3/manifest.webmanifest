@@ -1,0 +1,14 @@
+{
+  "name": "Dar Saphir",
+  "short_name": "Dar Saphir",
+  "description": "Maquette d'une plateforme internationale de location de logements.",
+  "lang": "fr",
+  "start_url": "./index.html#/",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#0e4f63",
+  "icons": [
+    { "src": "icons/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
+  ]
+}
