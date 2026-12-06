@@ -162,7 +162,7 @@
       (ph.length < CONFIG.maxPhotos ? '<label class="ph add"><input type="file" accept="image/*" multiple data-phin hidden>＋<small>' + t('add_photos') + '</small></label>' : '') + '</div></div>';
   }
   function photosEditor(ph) {
-    return '<p class="muted">' + t('photos_desc') + '</p>' + photoGrid(ph) + '<p class="muted small">' + t('photos_auto_note') + '</p>';
+    return '<p class="muted">' + t('photos_desc', { max: CONFIG.maxPhotos }) + '</p>' + photoGrid(ph) + '<p class="muted small">' + t('photos_auto_note') + '</p>';
   }
   function bindPhotos(root, ph, onChange) {
     root.addEventListener('change', function (e) {
