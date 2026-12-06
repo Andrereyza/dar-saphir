@@ -40,6 +40,7 @@ window.CONFIG = {
 
   referralCredit: 25,
 
-  /* Nombre maximal de photos par logement : 100, comme sur Airbnb. */
-  maxPhotos: 100
+  /* Photos par logement : au moins 5 pour publier (comme Airbnb), 30 au maximum. */
+  minPhotos: 5,
+  maxPhotos: 30
 };

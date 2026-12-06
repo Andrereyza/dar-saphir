@@ -197,7 +197,7 @@
     quiet_from: "Quiet hours from", events_ok: "Events allowed", smoking_ok: "Smoking allowed", guide_desc: "This information is sent automatically to confirmed guests 48 hours before arrival.",
     wifi_name: "Wi-Fi name", wifi_pass: "Wi-Fi password", door_code_label: "Door code", cohosts_desc: "A co-host can help with messages, the calendar and welcoming guests.", invite: "Invite", invite_sent: "Invitation sent", email_invalid: "Invalid email address",
     sync_desc: "Sync your calendar with the other platforms where your home is listed, to avoid double bookings.", export_link: "Export link (paste it on the other platform)", import_link: "Import link from another calendar",
-    photos_desc: "Add up to {max} photos: outside, rooms, bedrooms, bathroom, view… The first one is the cover photo; you can change it with the “Cover” button.", cover_photo: "Cover", add_photos: "Add", photos_auto_note: "Photos are optimised automatically and kept in good quality.", photos_required: "Add at least one real photo of your place.",
+    photos_desc: "Add {min} to {max} photos: outside, rooms, bedrooms, bathroom, view… The first one is the cover photo; you can change it with the “Cover” button.", cover_photo: "Cover", add_photos: "Add", photos_auto_note: "Photos are optimised automatically and kept in good quality.", photos_required: "Add at least one real photo of your place.",
     wiz_type: "Type", wiz_location: "Location", wiz_basics: "Capacity", wiz_amenities: "Amenities", wiz_photos: "Photos", wiz_describe: "Description", wiz_price: "Price", wiz_booking: "Booking", wiz_review: "Review",
     wiz_type_q: "What kind of place are you listing?", wiz_space_q: "What will guests have access to?", wiz_location_q: "Where is your place?", wiz_pin: "Tap the map to place the pin. The exact address is only shown after booking.",
     wiz_basics_q: "How many guests can you host?", wiz_amenities_q: "What amenities do you offer?", wiz_photos_q: "Add photos of your place", wiz_setting_q: "What kind of setting is your place in?",
@@ -271,8 +271,10 @@
     notif_new_booking: "New booking from {name} for “{title}”.", notif_booking_cancelled_host: "{name} cancelled their booking for “{title}”.", notif_new_message: "New message from {name}.", notif_new_review: "{name} reviewed “{title}”.",
     log_submitted: "Listing submitted: {t} (host: {n})",
     photos_saving: "Saving photos…", photos_saved: pl("{n} photo saved", "{n} photos saved"), photo_error: "A photo couldn’t be read. Try another file (JPG or PNG).", storage_full: "This browser’s storage is full: the last change couldn’t be saved.",
-    photo_count: "{n} photo(s) out of {max} maximum", make_cover: "Cover", cover_set: "Cover photo changed", photos_too_many: "Maximum {max} photos per listing: the extra photos were not added.", show_n_photos: pl("Show the photo", "Show all {n} photos"),
+    photo_count: "{n} photo(s) · minimum {min}, maximum {max}", make_cover: "Cover", cover_set: "Cover photo changed", photos_too_many: "Maximum {max} photos per listing: the extra photos were not added.", show_n_photos: pl("Show the photo", "Show all {n} photos"),
     street_address: "Street address", street_ph: "For example: 12 Didouche Mourad Street", geo_searching: "Finding the address on the map…", geo_found: "Home placed on the map: {place}. You can drag the pin to adjust it.", geo_found_city: "Placed in the city centre: {place}. Add the street address or drag the pin.", geo_not_found: "Address not found: check it, or tap the map to place your home.", geo_adjusted: "Pin placed manually.", geo_placed: "Home placed on the map. You can drag the pin to adjust it.",
+    photos_min: "Add at least {min} photos to publish the listing ({left} more to go).", photos_left: "{left} more to publish",
+    photos_keep_min: "A published listing must keep at least {min} photos: add another one before deleting this one.",
     map_offline: "The map couldn’t load (internet connection required)."
   };
 })();

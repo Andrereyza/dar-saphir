@@ -971,3 +971,4 @@ main:focus { outline: none; }
   .topnav a { padding-inline: 10px; }
   .logo span { font-size: 22px; }
 }
+.photo-left { color: var(--warning); }

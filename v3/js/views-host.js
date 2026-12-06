@@ -126,12 +126,12 @@
       '<form class="stack form-narrow" id="ef">' + body + '<button class="btn primary">' + t('save') + '</button></form></div>';
 
     var form = main.querySelector('#ef');
-    if (tab === 'photos') bindPhotos(form, l.photos || [], function (ph) { l.photos = ph; });
+    if (tab === 'photos') bindPhotos(form, l.photos || [], function (ph) { l.photos = ph; }, { keepMin: l.status === 'approved' });
     form.onsubmit = function (e) {
       e.preventDefault();
       var g = function (n) { return form.elements[n]; }, patch = {};
       if (tab === 'details') { patch.title = Object.assign({}, l.title); patch.title[I18N.lang] = g('title').value; patch.desc = Object.assign({}, l.desc); patch.desc[I18N.lang] = g('desc').value; ['guests', 'bedrooms', 'beds', 'baths'].forEach(function (k) { patch[k] = +g(k).value; }); }
-      if (tab === 'photos') patch.photos = l.photos;
+      if (tab === 'photos') { if (l.photos.length < CONFIG.minPhotos) { U.toast(t('photos_min', { min: CONFIG.minPhotos, left: CONFIG.minPhotos - l.photos.length })); return; } patch.photos = l.photos; }
       if (tab === 'pricing') { ['price', 'weekendPrice', 'cleaning', 'extraGuest'].forEach(function (k) { patch[k] = Math.round(U.toEur(+g(k).value)); }); ['weeklyDiscount', 'monthlyDiscount', 'taxRate'].forEach(function (k) { patch[k] = (+g(k).value || 0) / 100; }); }
       if (tab === 'availability') { patch.minN = +g('minN').value; patch.maxN = +g('maxN').value; patch.notice = +g('notice').value; patch.instant = g('instant').checked; patch.self = g('self').checked; }
       if (tab === 'policy') patch.policy = form.querySelector('[name=policy]:checked').value;
@@ -157,14 +157,15 @@
 
   /* Photos : envoi depuis l'appareil, réduites avant stockage. */
   function photoGrid(ph) {
-    return '<div id="pg"><p class="muted small photo-count">' + t('photo_count', { n: ph.length, max: CONFIG.maxPhotos }) + '</p>' +
+    return '<div id="pg"><p class="muted small photo-count">' + t('photo_count', { n: ph.length, min: CONFIG.minPhotos, max: CONFIG.maxPhotos }) + (ph.length < CONFIG.minPhotos ? ' · <b class="photo-left">' + t('photos_left', { left: CONFIG.minPhotos - ph.length }) + '</b>' : ' · ✓') + '</p>' +
       '<div class="photo-grid">' + ph.map(function (ref, i) { return '<div class="ph" style="background-image:url(' + Img.src(ref) + ')"><button type="button" data-rmph="' + i + '" aria-label="' + t('delete') + '">✕</button>' + (i === 0 ? '<span class="tag">' + t('cover_photo') + '</span>' : '<button type="button" class="ph-cover" data-cover="' + i + '">★ ' + t('make_cover') + '</button>') + '</div>'; }).join('') +
       (ph.length < CONFIG.maxPhotos ? '<label class="ph add"><input type="file" accept="image/*" multiple data-phin hidden>＋<small>' + t('add_photos') + '</small></label>' : '') + '</div></div>';
   }
   function photosEditor(ph) {
-    return '<p class="muted">' + t('photos_desc', { max: CONFIG.maxPhotos }) + '</p>' + photoGrid(ph) + '<p class="muted small">' + t('photos_auto_note') + '</p>';
+    return '<p class="muted">' + t('photos_desc', { min: CONFIG.minPhotos, max: CONFIG.maxPhotos }) + '</p>' + photoGrid(ph) + '<p class="muted small">' + t('photos_auto_note') + '</p>';
   }
-  function bindPhotos(root, ph, onChange) {
+  function bindPhotos(root, ph, onChange, opts) {
+    opts = opts || {};
     root.addEventListener('change', function (e) {
       if (!e.target.matches('[data-phin]')) return;
       var chosen = Array.prototype.slice.call(e.target.files), room = CONFIG.maxPhotos - ph.length;
@@ -188,6 +189,7 @@
     });
     root.addEventListener('click', function (e) {
       var b = e.target.closest('[data-rmph]');
+      if (b && opts.keepMin && ph.length <= CONFIG.minPhotos) { U.toast(t('photos_keep_min', { min: CONFIG.minPhotos })); return; }
       if (b) { var removed = ph.splice(+b.dataset.rmph, 1)[0]; PhotoStore.remove(removed); onChange(ph); root.querySelector('#pg').outerHTML = photoGrid(ph); return; }
       var c = e.target.closest('[data-cover]');
       if (c) { var moved = ph.splice(+c.dataset.cover, 1)[0]; ph.unshift(moved); onChange(ph); root.querySelector('#pg').outerHTML = photoGrid(ph); U.toast(t('cover_set')); }
@@ -288,7 +290,7 @@
           return;
         }
       }
-      if (s === 4 && !d.photos.length) { U.toast(t('photos_required')); return; }
+      if (s === 4 && d.photos.length < CONFIG.minPhotos) { U.toast(t('photos_min', { min: CONFIG.minPhotos, left: CONFIG.minPhotos - d.photos.length })); return; }
       if (s === 5) { d.title = g('title').value.trim(); d.desc = g('desc').value.trim(); }
       if (s === 6) { d.price = Math.max(1, Math.round(U.toEur(+g('price').value))); d.weeklyDiscount = +g('weeklyDiscount').value || 0; d.monthlyDiscount = +g('monthlyDiscount').value || 0; }
       if (s === 7) { d.instant = form.querySelector('[name=instant]:checked').value === '1'; d.policy = form.querySelector('[name=policy]:checked').value; }
