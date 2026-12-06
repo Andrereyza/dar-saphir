@@ -947,3 +947,6 @@ main:focus { outline: none; }
   .logo span { font-size: 21px; }
   .search-wrap { border-radius: 23px 23px 11px 11px; }
 }
+
+/* Grille de photos pendant l'enregistrement */
+.photo-grid.loading { opacity: .55; pointer-events: none; }

@@ -268,7 +268,7 @@
     var nights = U.nights(q.in, q.out), priceHtml;
     if (nights > 0) { var qt = Pricing.quote(l, q.in, q.out, +q.adults || 1); priceHtml = '<b>' + U.money(qt.total) + '</b> ' + t('total_for_nights', { n: nights }); }
     else priceHtml = '<b>' + U.money(l.price) + '</b> ' + t('per_night');
-    var imgs = Img.hasPhotos(l) ? l.photos.slice(0, 5) : [Img.placeholder];
+    var imgs = Img.hasPhotos(l) ? l.photos.slice(0, 5).map(function (p) { return Img.src(p); }) : [Img.placeholder];
     return '<article class="card">' +
       '<div class="card-media" data-imgs=\'' + U.esc(JSON.stringify(imgs)) + '\' data-i="0">' +
       '<a href="' + link + '" class="card-img" style="background-image:url(' + imgs[0] + ')" aria-label="' + U.esc(U.title(l)) + '"></a>' +
@@ -327,7 +327,15 @@
 
   App.start = function () {
     I18N.set(S().prefs.lang);
-    App.render();
+    /* Les photos sont chargées depuis la base du navigateur avant le premier affichage. */
+    PhotoStore.init().then(function () {
+      var refs = [];
+      Store.allListings().forEach(function (l) { refs = refs.concat(l.photos || []); });
+      Store.accounts().forEach(function (a) { if (a.data.draft) refs = refs.concat(a.data.draft.photos || []); });
+      if (Store.root.visitor.draft) refs = refs.concat(Store.root.visitor.draft.photos || []);
+      PhotoStore.cleanup(refs);
+      App.render();
+    });
     U.cookieBanner();
     if (window.Assistant) Assistant.mount();
     if ('serviceWorker' in navigator && location.protocol.indexOf('http') === 0) navigator.serviceWorker.register('sw.js').catch(function () {});

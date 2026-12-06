@@ -25,7 +25,12 @@
     return defaults();
   }
   var root = load();
-  function save() { try { localStorage.setItem(KEY, JSON.stringify(root)); } catch (e) { /* quota ou mode privé : on garde en mémoire */ } }
+  /* En cas d'espace plein, on prévient au lieu de perdre les données sans rien dire. */
+  var warned = false;
+  function save() {
+    try { localStorage.setItem(KEY, JSON.stringify(root)); warned = false; }
+    catch (e) { if (!warned && window.U && window.t) { warned = true; U.toast(t('storage_full')); } }
+  }
   function me() { return root.accounts.find(function (a) { return a.id === root.currentId; }) || null; }
   function myId() { var a = me(); return a ? a.id : null; }
   function bag() { var a = me(); return a ? a.data : root.visitor; }
@@ -163,7 +168,7 @@
     adminLog: function (key, params) { root.admin.log.unshift({ key: key, params: params || {}, at: new Date().toISOString() }); save(); },
 
     /* Efface tout (comptes, logements, réservations…), sauf la langue et la devise choisies. */
-    reset: function () { var p = root.prefs; root = defaults(); root.prefs = p; save(); }
+    reset: function () { var p = root.prefs; root = defaults(); root.prefs = p; save(); if (window.PhotoStore) PhotoStore.clear(); }
   };
 
   /* ----- Calcul des prix ----- */

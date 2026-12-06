@@ -157,7 +157,7 @@
 
   /* Photos : envoi depuis l'appareil, réduites avant stockage. */
   function photoGrid(ph) {
-    return '<div class="photo-grid" id="pg">' + ph.map(function (src, i) { return '<div class="ph" style="background-image:url(' + src + ')"><button type="button" data-rmph="' + i + '" aria-label="' + t('delete') + '">✕</button>' + (i === 0 ? '<span class="tag">' + t('cover_photo') + '</span>' : '') + '</div>'; }).join('') +
+    return '<div class="photo-grid" id="pg">' + ph.map(function (ref, i) { return '<div class="ph" style="background-image:url(' + Img.src(ref) + ')"><button type="button" data-rmph="' + i + '" aria-label="' + t('delete') + '">✕</button>' + (i === 0 ? '<span class="tag">' + t('cover_photo') + '</span>' : '') + '</div>'; }).join('') +
       (ph.length < 5 ? '<label class="ph add"><input type="file" accept="image/*" multiple data-phin hidden>＋<small>' + t('add_photos') + '</small></label>' : '') + '</div>';
   }
   function photosEditor(ph) {
@@ -166,23 +166,24 @@
   function bindPhotos(root, ph, onChange) {
     root.addEventListener('change', function (e) {
       if (!e.target.matches('[data-phin]')) return;
-      var files = Array.prototype.slice.call(e.target.files, 0, 5 - ph.length), left = files.length;
-      files.forEach(function (f) {
-        var rd = new FileReader();
-        rd.onload = function () {
-          var img = new Image();
-          img.onload = function () {
-            var c = document.createElement('canvas'), k = Math.min(1, 900 / img.width);
-            c.width = img.width * k; c.height = img.height * k; c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
-            ph.push(c.toDataURL('image/jpeg', 0.7));
-            if (--left === 0) { onChange(ph); root.querySelector('#pg').outerHTML = photoGrid(ph); }
-          };
-          img.src = rd.result;
-        };
-        rd.readAsDataURL(f);
+      var files = Array.prototype.slice.call(e.target.files, 0, 5 - ph.length);
+      if (!files.length) return;
+      var grid = root.querySelector('#pg');
+      if (grid) grid.classList.add('loading');
+      U.toast(t('photos_saving'));
+      /* Les photos sont réduites (1600 px maximum) puis rangées dans la base du navigateur, dans l'ordre choisi. */
+      Promise.all(files.map(function (f) { return PhotoStore.add(f).catch(function () { return null; }); })).then(function (refs) {
+        var ok = refs.filter(Boolean);
+        Array.prototype.push.apply(ph, ok);
+        onChange(ph);
+        root.querySelector('#pg').outerHTML = photoGrid(ph);
+        U.toast(ok.length === refs.length ? t('photos_saved', { n: ok.length }) : t('photo_error'));
       });
     });
-    root.addEventListener('click', function (e) { var b = e.target.closest('[data-rmph]'); if (b) { ph.splice(+b.dataset.rmph, 1); onChange(ph); root.querySelector('#pg').outerHTML = photoGrid(ph); } });
+    root.addEventListener('click', function (e) {
+      var b = e.target.closest('[data-rmph]');
+      if (b) { var removed = ph.splice(+b.dataset.rmph, 1)[0]; PhotoStore.remove(removed); onChange(ph); root.querySelector('#pg').outerHTML = photoGrid(ph); }
+    });
   }
 
   /* ---------- Création d'annonce (pas à pas) ---------- */

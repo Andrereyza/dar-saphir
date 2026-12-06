@@ -197,7 +197,7 @@
     quiet_from: "Quiet hours from", events_ok: "Events allowed", smoking_ok: "Smoking allowed", guide_desc: "This information is sent automatically to confirmed guests 48 hours before arrival.",
     wifi_name: "Wi-Fi name", wifi_pass: "Wi-Fi password", door_code_label: "Door code", cohosts_desc: "A co-host can help with messages, the calendar and welcoming guests.", invite: "Invite", invite_sent: "Invitation sent", email_invalid: "Invalid email address",
     sync_desc: "Sync your calendar with the other platforms where your home is listed, to avoid double bookings.", export_link: "Export link (paste it on the other platform)", import_link: "Import link from another calendar",
-    photos_desc: "Add up to 5 photos. The first one will be the cover photo.", cover_photo: "Cover", add_photos: "Add", photos_auto_note: "Photos are resized automatically.", photos_required: "Add at least one real photo of your place.",
+    photos_desc: "Add up to 5 photos. The first one will be the cover photo.", cover_photo: "Cover", add_photos: "Add", photos_auto_note: "Photos are optimised automatically and kept in good quality.", photos_required: "Add at least one real photo of your place.",
     wiz_type: "Type", wiz_location: "Location", wiz_basics: "Capacity", wiz_amenities: "Amenities", wiz_photos: "Photos", wiz_describe: "Description", wiz_price: "Price", wiz_booking: "Booking", wiz_review: "Review",
     wiz_type_q: "What kind of place are you listing?", wiz_space_q: "What will guests have access to?", wiz_location_q: "Where is your place?", wiz_pin: "Tap the map to place the pin. The exact address is only shown after booking.",
     wiz_basics_q: "How many guests can you host?", wiz_amenities_q: "What amenities do you offer?", wiz_photos_q: "Add photos of your place", wiz_setting_q: "What kind of setting is your place in?",
@@ -270,6 +270,7 @@
     dispute_not_described: "Place not as described", dispute_access: "Couldn’t get into the place",
     notif_new_booking: "New booking from {name} for “{title}”.", notif_booking_cancelled_host: "{name} cancelled their booking for “{title}”.", notif_new_message: "New message from {name}.", notif_new_review: "{name} reviewed “{title}”.",
     log_submitted: "Listing submitted: {t} (host: {n})",
+    photos_saving: "Saving photos…", photos_saved: pl("{n} photo saved", "{n} photos saved"), photo_error: "A photo couldn’t be read. Try another file (JPG or PNG).", storage_full: "This browser’s storage is full: the last change couldn’t be saved.",
     map_offline: "The map couldn’t load (internet connection required)."
   };
 })();
