@@ -96,7 +96,7 @@
 
   /* ---------- Modifier une annonce ---------- */
   function viewEdit(main, parts, q) {
-    var l = Store.listing(parts[2]); if (!l || !l.mine) return App.go('#/hote/annonces');
+    var l = Store.listing(parts[2]); if (!l || !U.isMine(l)) return App.go('#/hote/annonces');
     var tab = q.tab || 'details';
     var tabs = ['details', 'photos', 'pricing', 'availability', 'policy', 'rules', 'guide', 'cohosts', 'sync'];
     var body = '';
@@ -157,8 +157,9 @@
 
   /* Photos : envoi depuis l'appareil, réduites avant stockage. */
   function photoGrid(ph) {
-    return '<div class="photo-grid" id="pg">' + ph.map(function (ref, i) { return '<div class="ph" style="background-image:url(' + Img.src(ref) + ')"><button type="button" data-rmph="' + i + '" aria-label="' + t('delete') + '">✕</button>' + (i === 0 ? '<span class="tag">' + t('cover_photo') + '</span>' : '') + '</div>'; }).join('') +
-      (ph.length < 5 ? '<label class="ph add"><input type="file" accept="image/*" multiple data-phin hidden>＋<small>' + t('add_photos') + '</small></label>' : '') + '</div>';
+    return '<div id="pg"><p class="muted small photo-count">' + t('photo_count', { n: ph.length, max: CONFIG.maxPhotos }) + '</p>' +
+      '<div class="photo-grid">' + ph.map(function (ref, i) { return '<div class="ph" style="background-image:url(' + Img.src(ref) + ')"><button type="button" data-rmph="' + i + '" aria-label="' + t('delete') + '">✕</button>' + (i === 0 ? '<span class="tag">' + t('cover_photo') + '</span>' : '<button type="button" class="ph-cover" data-cover="' + i + '">★ ' + t('make_cover') + '</button>') + '</div>'; }).join('') +
+      (ph.length < CONFIG.maxPhotos ? '<label class="ph add"><input type="file" accept="image/*" multiple data-phin hidden>＋<small>' + t('add_photos') + '</small></label>' : '') + '</div></div>';
   }
   function photosEditor(ph) {
     return '<p class="muted">' + t('photos_desc') + '</p>' + photoGrid(ph) + '<p class="muted small">' + t('photos_auto_note') + '</p>';
@@ -166,23 +167,30 @@
   function bindPhotos(root, ph, onChange) {
     root.addEventListener('change', function (e) {
       if (!e.target.matches('[data-phin]')) return;
-      var files = Array.prototype.slice.call(e.target.files, 0, 5 - ph.length);
+      var chosen = Array.prototype.slice.call(e.target.files), room = CONFIG.maxPhotos - ph.length;
+      var files = chosen.slice(0, room);
       if (!files.length) return;
       var grid = root.querySelector('#pg');
       if (grid) grid.classList.add('loading');
       U.toast(t('photos_saving'));
-      /* Les photos sont réduites (1600 px maximum) puis rangées dans la base du navigateur, dans l'ordre choisi. */
-      Promise.all(files.map(function (f) { return PhotoStore.add(f).catch(function () { return null; }); })).then(function (refs) {
+      /* Les photos sont traitées une par une (plus sûr sur téléphone), réduites à 1600 px, puis rangées dans la base du navigateur. */
+      var refs = [];
+      files.reduce(function (p, f) {
+        return p.then(function () { return PhotoStore.add(f).then(function (r) { refs.push(r); }, function () { refs.push(null); }); });
+      }, Promise.resolve()).then(function () {
         var ok = refs.filter(Boolean);
         Array.prototype.push.apply(ph, ok);
         onChange(ph);
         root.querySelector('#pg').outerHTML = photoGrid(ph);
-        U.toast(ok.length === refs.length ? t('photos_saved', { n: ok.length }) : t('photo_error'));
+        if (chosen.length > room) U.toast(t('photos_too_many', { max: CONFIG.maxPhotos }));
+        else U.toast(ok.length === refs.length ? t('photos_saved', { n: ok.length }) : t('photo_error'));
       });
     });
     root.addEventListener('click', function (e) {
       var b = e.target.closest('[data-rmph]');
-      if (b) { var removed = ph.splice(+b.dataset.rmph, 1)[0]; PhotoStore.remove(removed); onChange(ph); root.querySelector('#pg').outerHTML = photoGrid(ph); }
+      if (b) { var removed = ph.splice(+b.dataset.rmph, 1)[0]; PhotoStore.remove(removed); onChange(ph); root.querySelector('#pg').outerHTML = photoGrid(ph); return; }
+      var c = e.target.closest('[data-cover]');
+      if (c) { var moved = ph.splice(+c.dataset.cover, 1)[0]; ph.unshift(moved); onChange(ph); root.querySelector('#pg').outerHTML = photoGrid(ph); U.toast(t('cover_set')); }
     });
   }
 
@@ -195,7 +203,9 @@
     var s = d.step;
     if (s === 0) body = '<h2>' + t('wiz_type_q') + '</h2><div class="choice-grid">' + KINDS.map(function (k) { return '<button type="button" class="choice' + (d.kind === k ? ' on' : '') + '" data-kind="' + k + '">' + t('kind_' + k) + '</button>'; }).join('') + '</div>' +
       '<h3>' + t('wiz_space_q') + '</h3>' + ['entire', 'private'].map(function (x) { return '<label class="radio-card"><input type="radio" name="type" value="' + x + '" ' + (d.type === x ? 'checked' : '') + '><span><b>' + t('type_' + x) + '</b><small class="muted block">' + t('type_' + x + '_desc') + '</small></span></label>'; }).join('');
-    if (s === 1) body = '<h2>' + t('wiz_location_q') + '</h2><div class="row"><label class="field"><span>' + t('city') + '</span><input name="city" value="' + esc(d.city) + '" required></label><label class="field"><span>' + t('country') + '</span><select class="select" name="country" required><option value="">' + t('choose_country') + '</option>' + Object.keys(COUNTRIES).sort(function (a, b) { return tr(COUNTRIES[a]).localeCompare(tr(COUNTRIES[b]), I18N.locale()); }).map(function (c) { return '<option value="' + c + '"' + (d.country === c ? ' selected' : '') + '>' + esc(tr(COUNTRIES[c])) + '</option>'; }).join('') + '</select></label></div><p class="muted small">' + t('wiz_pin') + '</p><div id="wmap" class="map small-map"></div>';
+    if (s === 1) body = '<h2>' + t('wiz_location_q') + '</h2>' +
+      '<label class="field"><span>' + t('street_address') + '</span><input name="address" value="' + esc(d.address || '') + '" autocomplete="street-address" placeholder="' + t('street_ph') + '"></label>' +
+      '<div class="row"><label class="field"><span>' + t('city') + '</span><input name="city" value="' + esc(d.city) + '" required autocomplete="address-level2"></label><label class="field"><span>' + t('country') + '</span><select class="select" name="country" required><option value="">' + t('choose_country') + '</option>' + Object.keys(COUNTRIES).sort(function (a, b) { return tr(COUNTRIES[a]).localeCompare(tr(COUNTRIES[b]), I18N.locale()); }).map(function (c) { return '<option value="' + c + '"' + (d.country === c ? ' selected' : '') + '>' + esc(tr(COUNTRIES[c])) + '</option>'; }).join('') + '</select></label></div><p class="geo-status muted small" id="geo-status" aria-live="polite">' + (d.pinned ? '📍 ' + t('geo_placed') : t('wiz_pin')) + '</p><div id="wmap" class="map small-map"></div>';
     if (s === 2) body = '<h2>' + t('wiz_basics_q') + '</h2>' + ['guests', 'bedrooms', 'beds', 'baths'].map(function (k) { return '<div class="counter-row"><b>' + t(k === 'baths' ? 'bathrooms' : k) + '</b><div class="counter"><button type="button" data-c="' + k + '" data-d="-1">−</button><span>' + d[k] + '</span><button type="button" data-c="' + k + '" data-d="1">+</button></div></div>'; }).join('');
     if (s === 3) body = '<h2>' + t('wiz_amenities_q') + '</h2><div class="chips">' + WIZ_AMENITIES.map(function (a) { return '<button type="button" class="chip' + (d.am.indexOf(a) !== -1 ? ' on' : '') + '" data-am="' + a + '">' + AMENITIES[a] + ' ' + t('am_' + a) + '</button>'; }).join('') + '</div>';
     if (s === 3) body += '<h3>' + t('wiz_setting_q') + '</h3><div class="chips">' + ['ville', 'mer', 'montagne', 'campagne', 'desert', 'tropical', 'neige', 'medina'].map(function (th) { return '<button type="button" class="chip' + (d.theme === th ? ' on' : '') + '" data-theme="' + th + '">' + t('theme_' + th) + '</button>'; }).join('') + '</div>';
@@ -211,9 +221,47 @@
       '<div class="modal-foot">' + (s ? '<button type="button" class="btn ghost" data-back>' + t('back') + '</button>' : '<span></span>') + '<button class="btn primary">' + t(s === steps.length - 1 ? 'submit_listing' : 'next') + '</button></div></form></div>';
 
     var form = main.querySelector('#wf');
+    var locate = function () { return Promise.resolve(false); };
     if (s === 1) {
-      var map = U.makeMap(main.querySelector('#wmap'), [d.lat, d.lng], d.pinned ? 12 : 2), mk;
-      if (map) { if (d.pinned) mk = L.marker([d.lat, d.lng]).addTo(map); map.on('click', function (e) { d.lat = +e.latlng.lat.toFixed(4); d.lng = +e.latlng.lng.toFixed(4); d.pinned = true; if (mk) mk.setLatLng(e.latlng); else mk = L.marker(e.latlng).addTo(map); Store.save(); }); setTimeout(function () { map.invalidateSize(); }, 300); }
+      var map = U.makeMap(main.querySelector('#wmap'), [d.lat, d.lng], d.pinned ? (d.address ? 16 : 12) : 2), mk;
+      var status = main.querySelector('#geo-status');
+      function setStatus(txt) { status.textContent = txt; }
+      /* Place (ou déplace) le repère ; il reste déplaçable à la main pour ajuster. */
+      function pin(lat, lng, zoom) {
+        d.lat = +(+lat).toFixed(5); d.lng = +(+lng).toFixed(5); d.pinned = true; Store.save();
+        if (!map) return;
+        if (mk) mk.setLatLng([d.lat, d.lng]);
+        else { mk = L.marker([d.lat, d.lng], { draggable: true, icon: U.mapPin() }).addTo(map); mk.on('dragend', function () { var p = mk.getLatLng(); d.lat = +p.lat.toFixed(5); d.lng = +p.lng.toFixed(5); d.manualPin = true; Store.save(); setStatus('📍 ' + t('geo_adjusted')); }); }
+        if (zoom) map.setView([d.lat, d.lng], zoom);
+      }
+      if (map) {
+        if (d.pinned) pin(d.lat, d.lng);
+        map.on('click', function (e) { pin(e.latlng.lat, e.latlng.lng); d.manualPin = true; Store.save(); setStatus('📍 ' + t('geo_adjusted')); });
+        setTimeout(function () { map.invalidateSize(); }, 300);
+      }
+      /* Recherche automatique des coordonnées à partir de l'adresse, de la ville et du pays. */
+      var seq = 0;
+      locate = function () {
+        var addr = form.elements.address.value.trim(), city = form.elements.city.value.trim(), cc = form.elements.country.value;
+        if (!city || !cc) return Promise.resolve(false);
+        var my = ++seq;
+        setStatus('⏳ ' + t('geo_searching'));
+        return U.geocode([addr, city].filter(Boolean).join(', '), cc).then(function (r) {
+          if (my !== seq) return false;
+          if (!r && addr) return U.geocode(city, cc).then(function (r2) { return { r: r2, approx: true }; });
+          return { r: r, approx: !addr };
+        }).then(function (res) {
+          if (!res || my !== seq) return false;
+          if (!res.r) { setStatus('⚠️ ' + t('geo_not_found')); return false; }
+          d.manualPin = false;
+          pin(res.r.lat, res.r.lon, res.approx ? 13 : 17);
+          setStatus('📍 ' + t(res.approx ? 'geo_found_city' : 'geo_found', { place: res.r.label }));
+          return true;
+        });
+      };
+      var timer;
+      form.addEventListener('input', function (e) { if (e.target.name === 'address' || e.target.name === 'city') { clearTimeout(timer); timer = setTimeout(locate, 900); } });
+      form.addEventListener('change', function (e) { if (e.target.name === 'country' || e.target.name === 'address' || e.target.name === 'city') { clearTimeout(timer); locate(); } });
     }
     if (s === 4) bindPhotos(form, d.photos, function (ph) { d.photos = ph; Store.save(); });
     main.addEventListener('click', function (e) {
@@ -228,7 +276,18 @@
       e.preventDefault();
       var g = function (n) { return form.elements[n]; };
       if (s === 0) d.type = (form.querySelector('[name=type]:checked') || {}).value || d.type;
-      if (s === 1) { d.city = g('city').value.trim(); d.country = g('country').value; if (!d.country) { U.toast(t('country_required')); return; } if (!d.pinned && U.mapOk()) { U.toast(t('pin_required')); return; } }
+      if (s === 1) {
+        d.address = g('address').value.trim(); d.city = g('city').value.trim(); d.country = g('country').value;
+        if (!d.country) { U.toast(t('country_required')); return; }
+        if (!d.pinned) {
+          /* Pas encore placé : on cherche l'adresse avant de continuer. */
+          locate().then(function (ok) {
+            if (ok || !U.mapOk()) { d.step++; Store.save(); App.render(); }
+            else U.toast(t('geo_not_found'));
+          });
+          return;
+        }
+      }
       if (s === 4 && !d.photos.length) { U.toast(t('photos_required')); return; }
       if (s === 5) { d.title = g('title').value.trim(); d.desc = g('desc').value.trim(); }
       if (s === 6) { d.price = Math.max(1, Math.round(U.toEur(+g('price').value))); d.weeklyDiscount = +g('weeklyDiscount').value || 0; d.monthlyDiscount = +g('monthlyDiscount').value || 0; }
@@ -237,7 +296,7 @@
         if (!main.querySelector('#wiz-legal').checked) { U.toast(t('wiz_legal_required')); return; }
         var txt = function (v) { return { fr: v, en: v, ar: v, zh: v }; };
         var themeCat = { ville: 'city', mer: 'beach', montagne: 'mountain', campagne: 'countryside', desert: 'desert', tropical: 'tropical', neige: 'ski', medina: 'heritage' };
-        var l = Store.addListing({ title: txt(d.title), desc: txt(d.desc), city: txt(d.city), country: d.country, type: d.type, kind: d.kind, cat: [themeCat[d.theme] || 'city'].concat(d.am.indexOf('pool') !== -1 ? ['pool'] : []).concat(d.type === 'private' ? ['rooms'] : []),
+        var l = Store.addListing({ title: txt(d.title), desc: txt(d.desc), address: d.address || '', city: txt(d.city), country: d.country, type: d.type, kind: d.kind, cat: [themeCat[d.theme] || 'city'].concat(d.am.indexOf('pool') !== -1 ? ['pool'] : []).concat(d.type === 'private' ? ['rooms'] : []),
           theme: d.theme, palette: { wall: '#eef3ef', floor: '#c9b89c', accent: '#2f8f83', deep: '#21423d' }, photos: d.photos, lat: d.lat, lng: d.lng, price: d.price, cleaning: Math.round(d.price * 0.2),
           guests: d.guests, bedrooms: d.bedrooms, beds: d.beds, baths: d.baths, host: { name: '', since: new Date().getFullYear(), ex: false, langs: S().user.langs || ['fr'] },
           am: d.am.filter(function (a) { return SAFETY.indexOf(a) === -1; }), instant: d.instant, self: false, fav: false, policy: d.policy, minN: 1, weeklyDiscount: d.weeklyDiscount / 100, monthlyDiscount: d.monthlyDiscount / 100 });

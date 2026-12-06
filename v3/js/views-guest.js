@@ -220,7 +220,9 @@
     if (!st.g.adults) st.g.adults = 1;
     var booked = Store.bookedRanges(l);
     function nightBooked(d) { return (l.blocked && l.blocked[d]) || booked.some(function (r) { return d >= r[0] && d < r[1]; }); }
-    var imgs = Img.types.map(function (tp) { return Img.url(l, tp); });
+    /* Toutes les photos de l'hôte ; la grille en montre 5, la visionneuse les montre toutes. */
+    var imgs = Img.hasPhotos(l) ? l.photos.map(function (p) { return Img.src(p); }) : [Img.placeholder];
+    var grid5 = [0, 1, 2, 3, 4].map(function (i) { return imgs[i] || imgs[i % imgs.length]; });
     var amList = l.am.filter(function (a) { return SAFETY.indexOf(a) === -1; });
     var hostName = U.hostName(l);
     var years = new Date().getFullYear() - l.host.since;
@@ -230,7 +232,7 @@
       '<div class="listing-head"><h1>' + esc(U.title(l)) + '</h1><div class="row-between"><div class="muted">★ ' + U.rating(l.rating) + ' · <a href="#reviews" class="link">' + t('n_reviews', { n: l.reviews }) + '</a> · ' + esc(U.place(l)) + '</div>' +
       '<div class="row"><button class="btn ghost" data-share>⇪ ' + t('share') + '</button><button class="btn ghost" data-fav="' + l.id + '">♡ ' + t('save') + '</button></div></div></div>' +
       (Img.hasPhotos(l)
-        ? '<div class="gallery">' + imgs.map(function (src, i) { return '<button class="g' + i + '" data-photo="' + i + '" style="background-image:url(' + src + ')" aria-label="' + t('photo_n', { n: i + 1 }) + '"></button>'; }).join('') + '<button class="btn light all-photos" data-photo="0">▦ ' + t('show_all_photos') + '</button></div>'
+        ? '<div class="gallery">' + grid5.map(function (src, i) { return '<button class="g' + i + '" data-photo="' + i + '" style="background-image:url(' + src + ')" aria-label="' + t('photo_n', { n: i + 1 }) + '"></button>'; }).join('') + '<button class="btn light all-photos" data-photo="0">▦ ' + t('show_n_photos', { n: imgs.length }) + '</button></div>'
         : '<div class="no-photo" style="background-image:url(' + Img.placeholder + ')"><span>' + t('photos_coming') + '</span></div>') +
       '<div class="listing-cols"><div class="listing-main">' +
       '<section class="sec"><h2 class="h3">' + t('kind_' + l.kind) + ' · ' + esc(U.place(l)) + '</h2><p class="muted">' + [t('n_guests', { n: l.guests }), t('n_bedrooms', { n: l.bedrooms }), t('n_beds', { n: l.beds }), t('n_baths', { n: l.baths })].join(' · ') + '</p></section>' +
@@ -291,7 +293,12 @@
       if (e.target.closest('[data-bguests]')) { guestsModal(st.g, l.guests, l.rules.pets, function (g) { st.g = g; refresh(); }); return; }
       if (e.target.closest('[data-reserve]')) { if (U.isMine(l)) { U.toast(t('own_listing')); return; } App.go('#/reserver/' + l.id + U.qs({ in: st.ci, out: st.co, adults: st.g.adults, children: st.g.children || '', infants: st.g.infants || '', pets: st.g.pets || '' })); return; }
       var ph = e.target.closest('[data-photo]');
-      if (ph) { U.modal('<div class="photo-tour">' + imgs.map(function (s, i) { return '<img src="' + s + '" alt="' + t('photo_n', { n: i + 1 }) + '" loading="lazy">'; }).join('') + '</div>', { full: true, title: esc(U.title(l)) }); return; }
+      if (ph) {
+        var tour = U.modal('<div class="photo-tour">' + imgs.map(function (s, i) { return '<img id="tour-' + i + '" src="' + s + '" alt="' + t('photo_n', { n: i + 1 }) + '" loading="lazy">'; }).join('') + '</div>', { full: true, title: esc(U.title(l)) + ' · ' + t('show_n_photos', { n: imgs.length }) });
+        var target = tour.el.querySelector('#tour-' + Math.min(+ph.dataset.photo, imgs.length - 1));
+        if (target && +ph.dataset.photo > 0) setTimeout(function () { target.scrollIntoView({ block: 'start' }); }, 50);
+        return;
+      }
       if (e.target.closest('[data-all-am]')) { U.modal('<ul class="am-list full">' + l.am.map(function (a) { return '<li><span>' + AMENITIES[a] + '</span>' + t('am_' + a) + '</li>'; }).join('') + '</ul>', { title: t('what_offers') }); return; }
       if (e.target.closest('[data-all-rev]')) { U.modal('<div class="reviews col">' + l.reviewList.map(reviewHtml).join('') + '</div>', { title: '★ ' + U.rating(l.rating) + ' · ' + t('n_reviews', { n: l.reviews }) }); return; }
       if (e.target.closest('[data-policy]')) { policyModal(l, st.ci); return; }

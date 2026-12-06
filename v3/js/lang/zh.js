@@ -197,7 +197,7 @@
     quiet_from: "安静时间开始", events_ok: "允许举办活动", smoking_ok: "允许吸烟", guide_desc: "这些信息将在已确认的房客入住前48小时自动发送。",
     wifi_name: "无线网络名称", wifi_pass: "无线网络密码", door_code_label: "门锁密码", cohosts_desc: "协同房东可以和您一起管理消息、日历和接待。", invite: "邀请", invite_sent: "邀请已发送", email_invalid: "电子邮箱无效",
     sync_desc: "将您的日历与发布房源的其他平台同步，避免重复预订。", export_link: "导出链接（粘贴到其他平台）", import_link: "导入其他日历的链接",
-    photos_desc: "最多添加5张照片。第一张为封面照片。", cover_photo: "封面", add_photos: "添加", photos_auto_note: "照片会自动优化，并保持良好画质。", photos_required: "请至少添加一张房源的真实照片。",
+    photos_desc: "最多可添加30张照片：外观、客厅、卧室、浴室、景观等。第一张为封面照片，可通过“设为封面”按钮更换。", cover_photo: "封面", add_photos: "添加", photos_auto_note: "照片会自动优化，并保持良好画质。", photos_required: "请至少添加一张房源的真实照片。",
     wiz_type: "类型", wiz_location: "位置", wiz_basics: "容纳人数", wiz_amenities: "设施", wiz_photos: "照片", wiz_describe: "描述", wiz_price: "价格", wiz_booking: "预订方式", wiz_review: "检查",
     wiz_type_q: "您要发布哪种类型的房源？", wiz_space_q: "房客可以使用哪些空间？", wiz_location_q: "您的房源在哪里？", wiz_pin: "点击地图放置标记。确切地址仅在预订后显示。",
     wiz_basics_q: "您可以接待多少位房客？", wiz_amenities_q: "您提供哪些设施？", wiz_photos_q: "添加房源照片", wiz_setting_q: "您的房源位于什么环境？",
@@ -271,6 +271,8 @@
     notif_new_booking: "{name} 预订了“{title}”。", notif_booking_cancelled_host: "{name} 取消了“{title}”的预订。", notif_new_message: "{name} 发来新消息。", notif_new_review: "{name} 评价了“{title}”。",
     log_submitted: "已提交房源：{t}（房东：{n}）",
     photos_saving: "正在保存照片…", photos_saved: n("已保存 {n} 张照片"), photo_error: "有一张照片无法读取，请换一个文件（JPG 或 PNG）。", storage_full: "此浏览器的存储空间已满：最后的修改未能保存。",
+    photo_count: "已上传 {n} 张，最多 {max} 张", make_cover: "设为封面", cover_set: "封面照片已更改", photos_too_many: "每个房源最多 {max} 张照片：多出的照片未添加。", show_n_photos: n("显示全部 {n} 张照片"),
+    street_address: "详细地址（门牌号和街道）", street_ph: "例如：迪杜什·穆拉德街12号", geo_searching: "正在地图上查找地址…", geo_found: "房源已标在地图上：{place}。可以拖动标记进行调整。", geo_found_city: "已标在城市中心：{place}。请补充详细地址或拖动标记。", geo_not_found: "找不到该地址：请检查，或点击地图标出房源位置。", geo_adjusted: "已手动放置标记。", geo_placed: "房源已标在地图上。可以拖动标记进行调整。",
     map_offline: "地图无法加载（需要网络连接）。"
   };
 })();

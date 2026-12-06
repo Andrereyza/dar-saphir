@@ -43,7 +43,7 @@
       '<section class="sec"><h2 class="h3">' + t('checkin_info') + '</h2>' +
       (s === 'pending' ? '<p class="muted">' + t('info_after_confirm') + '</p>' :
         '<div class="info-grid"><div><small class="muted">' + t('checkin') + '</small><b>' + U.dateLong(b.checkin) + '</b><span>' + t('from_h', { h: l.rules.checkin }) + '</span></div><div><small class="muted">' + t('checkout') + '</small><b>' + U.dateLong(b.checkout) + '</b><span>' + t('before_h', { h: l.rules.checkout }) + '</span></div>' +
-        '<div><small class="muted">' + t('address') + '</small><b>' + esc(U.place(l)) + '</b><span>' + t('address_demo') + '</span></div>' +
+        '<div><small class="muted">' + t('address') + '</small><b>' + (l.address ? esc(l.address) : np) + '</b><span>' + esc(U.place(l)) + '</span></div>' +
         '<div><small class="muted">' + t('arrival_method') + '</small><b>' + t(l.self ? 'self_checkin' : 'host_greets') + '</b><span>' + (l.self ? (man.code ? t('door_code', { c: esc(man.code) }) : np) : t('host_greets_desc')) + '</span></div>' +
         '<div><small class="muted">Wi-Fi</small><b>' + (man.wifiName ? esc(man.wifiName) : np) + '</b><span>' + (man.wifiPass ? t('password') + ' : ' + esc(man.wifiPass) : '') + '</span></div>' +
         '<div><small class="muted">' + t('house_manual') + '</small><b>' + t('house_rules') + '</b><span>' + (man.notes ? esc(man.notes) : t('quiet_hours', { h: l.rules.quiet })) + '</span></div></div>' +

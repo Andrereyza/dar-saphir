@@ -268,7 +268,7 @@
     var nights = U.nights(q.in, q.out), priceHtml;
     if (nights > 0) { var qt = Pricing.quote(l, q.in, q.out, +q.adults || 1); priceHtml = '<b>' + U.money(qt.total) + '</b> ' + t('total_for_nights', { n: nights }); }
     else priceHtml = '<b>' + U.money(l.price) + '</b> ' + t('per_night');
-    var imgs = Img.hasPhotos(l) ? l.photos.slice(0, 5).map(function (p) { return Img.src(p); }) : [Img.placeholder];
+    var imgs = Img.hasPhotos(l) ? l.photos.slice(0, 10).map(function (p) { return Img.src(p); }) : [Img.placeholder];
     return '<article class="card">' +
       '<div class="card-media" data-imgs=\'' + U.esc(JSON.stringify(imgs)) + '\' data-i="0">' +
       '<a href="' + link + '" class="card-img" style="background-image:url(' + imgs[0] + ')" aria-label="' + U.esc(U.title(l)) + '"></a>' +
@@ -304,6 +304,21 @@
     L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 18, attribution: '&copy; OpenStreetMap' }).addTo(map);
     return map;
   };
+  /* Géocodage : adresse -> coordonnées, via le service gratuit d'OpenStreetMap (Nominatim).
+     L'adresse saisie par l'hôte est envoyée à ce service. Usage modéré (une recherche à la fois).
+     En production : prestataire de géocodage sous contrat, appelé depuis le serveur.
+     Renvoie { lat, lon, label } ou null. */
+  U.geocode = function (query, countryCode) {
+    if (!query || !window.fetch) return Promise.resolve(null);
+    var url = 'https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&q=' + encodeURIComponent(query) +
+      (countryCode ? '&countrycodes=' + countryCode.toLowerCase() : '') + '&accept-language=' + I18N.lang;
+    return fetch(url, { headers: { 'Accept': 'application/json' } })
+      .then(function (r) { return r.ok ? r.json() : []; })
+      .then(function (a) { return a && a[0] ? { lat: +a[0].lat, lon: +a[0].lon, label: a[0].display_name } : null; })
+      .catch(function () { return null; });
+  };
+  /* Repère dessiné en CSS (la bibliothèque de carte chercherait sinon une image absente). */
+  U.mapPin = function () { return L.divIcon({ className: 'map-pin', html: '<span></span>', iconSize: [36, 44], iconAnchor: [18, 42] }); };
   U.pricePin = function (l, label) { return L.divIcon({ className: 'pin', html: '<span>' + (label || U.money(l.price)) + '</span>', iconSize: null }); };
 
   /* ---------- Événements globaux ---------- */

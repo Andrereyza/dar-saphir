@@ -949,4 +949,25 @@ main:focus { outline: none; }
 }
 
 /* Grille de photos pendant l'enregistrement */
-.photo-grid.loading { opacity: .55; pointer-events: none; }
+#pg.loading { opacity: .55; pointer-events: none; }
+.photo-count { margin: 0 0 8px; }
+.ph .ph-cover { position: absolute; bottom: 6px; inset-inline-start: 6px; top: auto; inset-inline-end: auto; width: auto; height: auto; border-radius: var(--radius-pill); padding: 3px 8px; font-size: 11px; background: rgba(255,255,255,.92); opacity: 0; transition: opacity .2s; }
+.ph:hover .ph-cover, .ph:focus-within .ph-cover { opacity: 1; }
+@media (hover: none) { .ph .ph-cover { opacity: 1; } }
+
+/* ---------- Repère de carte (dessiné, sans image externe) ---------- */
+.map-pin { background: none; border: 0; }
+.map-pin span { position: relative; display: block; inline-size: 30px; block-size: 30px; margin: 0 auto; border-radius: 50% 50% 50% 0; transform: rotate(-45deg); background: var(--brand); border: 3px solid var(--paper, #fff); box-shadow: var(--shadow); }
+.map-pin span::after { content: ""; position: absolute; inset: 8px; border-radius: 50%; background: var(--accent-light, #f2c98e); }
+
+/* ---------- En-tête : éviter le chevauchement du nom et du menu sur les écrans moyens ---------- */
+.logo { flex: none; }
+.topnav { min-inline-size: 0; overflow-x: auto; scrollbar-width: none; }
+.topnav::-webkit-scrollbar { display: none; }
+.topnav a, .pill-link { white-space: nowrap; }
+@media (min-width: 900px) and (max-width: 1240px) {
+  .pill-link { display: none; }
+  .topnav { justify-content: flex-start; }
+  .topnav a { padding-inline: 10px; }
+  .logo span { font-size: 22px; }
+}

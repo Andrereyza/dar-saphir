@@ -38,5 +38,8 @@ window.CONFIG = {
   /* Paiement en deux fois : possible si l'arrivée est dans plus de 14 jours. */
   splitPaymentMinDays: 14,
 
-  referralCredit: 25
+  referralCredit: 25,
+
+  /* Nombre maximal de photos par logement. */
+  maxPhotos: 30
 };
